@@ -1,0 +1,15 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: QLDD_API/Dockerfile
+
+    container_name: qldd_api
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Server=host.docker.internal,1433;Database=QuanLyDaoTaoDiemDanh;User Id=qldd_app;Password=Qldd@2026Demo!;Encrypt=True;TrustServerCertificate=True;"

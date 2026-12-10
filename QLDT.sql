@@ -1,3 +1,14 @@
+USE master;
+GO
+
+IF DB_ID(N'QuanLyDaoTaoDiemDanh') IS NOT NULL
+BEGIN
+    ALTER DATABASE QuanLyDaoTaoDiemDanh SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE QuanLyDaoTaoDiemDanh;
+END
+GO
+
+
 CREATE DATABASE QuanLyDaoTaoDiemDanh;
 GO
 
@@ -206,3 +217,262 @@ CREATE TABLE LichSuThaoTac (
         REFERENCES NguoiDung(MaNguoiDung)
 );
 GO
+
+
+
+
+USE QuanLyDaoTaoDiemDanh;
+GO
+
+SET XACT_ABORT ON;
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    -- 1. VAI TRO
+    INSERT INTO VaiTro (TenVaiTro)
+    VALUES
+    (N'Admin'),
+    (N'GiangVien'),
+    (N'CoVan'),
+    (N'SinhVien');
+
+    DECLARE @AdminRole INT, @GVRole INT, @CVRole INT, @SVRole INT;
+
+    SELECT @AdminRole = MaVaiTro FROM VaiTro WHERE TenVaiTro = N'Admin';
+    SELECT @GVRole = MaVaiTro FROM VaiTro WHERE TenVaiTro = N'GiangVien';
+    SELECT @CVRole = MaVaiTro FROM VaiTro WHERE TenVaiTro = N'CoVan';
+    SELECT @SVRole = MaVaiTro FROM VaiTro WHERE TenVaiTro = N'SinhVien';
+
+
+    -- 2. NGUOI DUNG
+    INSERT INTO NguoiDung
+    (MaVaiTro, HoTen, Email, MatKhau, SoDienThoai, TrangThai)
+    VALUES
+    (@AdminRole, N'Nguyen Van Admin', 'admin@gmail.com', '123456', '0900000001', N'HoatDong'),
+    (@GVRole, N'Nguyen Van An', 'gv1@gmail.com', '123456', '0900000002', N'HoatDong'),
+    (@CVRole, N'Tran Thi Binh', 'cv1@gmail.com', '123456', '0900000003', N'HoatDong'),
+    (@SVRole, N'Nguyen Van Dung', 'sv1@gmail.com', '123456', '0900000004', N'HoatDong'),
+    (@SVRole, N'Tran Van Nam', 'sv2@gmail.com', '123456', '0900000005', N'HoatDong'),
+    (@SVRole, N'Le Thi Hoa', 'sv3@gmail.com', '123456', '0900000006', N'HoatDong');
+
+    DECLARE @AdminID INT, @GV1 INT, @CV1 INT;
+    DECLARE @SV1 INT, @SV2 INT, @SV3 INT;
+
+    SELECT @AdminID = MaNguoiDung FROM NguoiDung WHERE Email = 'admin@gmail.com';
+    SELECT @GV1 = MaNguoiDung FROM NguoiDung WHERE Email = 'gv1@gmail.com';
+    SELECT @CV1 = MaNguoiDung FROM NguoiDung WHERE Email = 'cv1@gmail.com';
+    SELECT @SV1 = MaNguoiDung FROM NguoiDung WHERE Email = 'sv1@gmail.com';
+    SELECT @SV2 = MaNguoiDung FROM NguoiDung WHERE Email = 'sv2@gmail.com';
+    SELECT @SV3 = MaNguoiDung FROM NguoiDung WHERE Email = 'sv3@gmail.com';
+
+
+    -- 3. MON HOC
+    INSERT INTO MonHoc (MaMon, TenMon, SoTinChi)
+    VALUES
+    ('CSDL', N'Co so du lieu', 3),
+    ('LTW', N'Lap trinh Web', 3),
+    ('CTDL', N'Cau truc du lieu va giai thuat', 4);
+
+
+    -- 4. NAM HOC
+    INSERT INTO NamHoc (TenNamHoc)
+    VALUES (N'2026-2027');
+
+    DECLARE @NamHoc INT;
+    SELECT @NamHoc = MaNamHoc
+    FROM NamHoc
+    WHERE TenNamHoc = N'2026-2027';
+
+
+    -- 5. HOC KY
+    INSERT INTO HocKy
+    (MaNamHoc, TenHocKy, NgayBatDau, NgayKetThuc)
+    VALUES
+    (@NamHoc, N'Hoc ky 1', '2026-09-01', '2027-01-15'),
+    (@NamHoc, N'Hoc ky 2', '2027-02-01', '2027-06-30');
+
+    DECLARE @HK1 INT, @HK2 INT;
+
+    SELECT @HK1 = MaHocKy FROM HocKy WHERE TenHocKy = N'Hoc ky 1';
+    SELECT @HK2 = MaHocKy FROM HocKy WHERE TenHocKy = N'Hoc ky 2';
+
+
+    -- 6. KHOA HOC
+    INSERT INTO KhoaHoc (TenKhoaHoc, NamBatDau, NamKetThuc)
+    VALUES
+    (N'Khoa 2024', 2024, 2028),
+    (N'Khoa 2025', 2025, 2029);
+
+    DECLARE @KhoaHoc1 INT, @KhoaHoc2 INT;
+
+    SELECT @KhoaHoc1 = MaKhoaHoc FROM KhoaHoc WHERE TenKhoaHoc = N'Khoa 2024';
+    SELECT @KhoaHoc2 = MaKhoaHoc FROM KhoaHoc WHERE TenKhoaHoc = N'Khoa 2025';
+
+
+    -- 7. PHAN CONG CO VAN
+    INSERT INTO PhanCongCoVan (MaCoVan, MaKhoaHoc)
+    VALUES
+    (@CV1, @KhoaHoc1);
+
+
+    -- 8. LOP HOC PHAN
+    INSERT INTO LopHocPhan
+    (MaLop, MaMonHoc, MaHocKy, MaGiangVien, MaKhoaHoc, SiSoToiDa, TrangThai)
+    VALUES
+    ('CSDL01',
+        (SELECT MaMonHoc FROM MonHoc WHERE MaMon = 'CSDL'),
+        @HK1, @GV1, @KhoaHoc1, 50, N'DangMo'),
+
+    ('LTW01',
+        (SELECT MaMonHoc FROM MonHoc WHERE MaMon = 'LTW'),
+        @HK1, @GV1, @KhoaHoc2, 50, N'DangMo');
+
+    DECLARE @LopCSDL INT, @LopLTW INT;
+
+    SELECT @LopCSDL = MaLopHocPhan FROM LopHocPhan WHERE MaLop = 'CSDL01';
+    SELECT @LopLTW = MaLopHocPhan FROM LopHocPhan WHERE MaLop = 'LTW01';
+
+
+    -- 9. DANG KY HOC PHAN
+    INSERT INTO DangKyHocPhan
+    (MaLopHocPhan, MaSinhVien, TrangThai)
+    VALUES
+    (@LopCSDL, @SV1, N'DaDangKy'),
+    (@LopCSDL, @SV2, N'DaDangKy'),
+    (@LopCSDL, @SV3, N'DaDangKy'),
+    (@LopLTW, @SV1, N'DaDangKy'),
+    (@LopLTW, @SV2, N'DaDangKy');
+
+    DECLARE @DK1 INT, @DK2 INT, @DK3 INT, @DK4 INT, @DK5 INT;
+
+    SELECT @DK1 = MaDangKy FROM DangKyHocPhan WHERE MaLopHocPhan = @LopCSDL AND MaSinhVien = @SV1;
+    SELECT @DK2 = MaDangKy FROM DangKyHocPhan WHERE MaLopHocPhan = @LopCSDL AND MaSinhVien = @SV2;
+    SELECT @DK3 = MaDangKy FROM DangKyHocPhan WHERE MaLopHocPhan = @LopCSDL AND MaSinhVien = @SV3;
+    SELECT @DK4 = MaDangKy FROM DangKyHocPhan WHERE MaLopHocPhan = @LopLTW AND MaSinhVien = @SV1;
+    SELECT @DK5 = MaDangKy FROM DangKyHocPhan WHERE MaLopHocPhan = @LopLTW AND MaSinhVien = @SV2;
+
+
+    -- 10. LICH HOC THI
+    INSERT INTO LichHocThi
+    (MaLopHocPhan, LoaiLich, NgayHocThi, GioBatDau, GioKetThuc, Phong)
+    VALUES
+    (@LopCSDL, N'Hoc', '2026-09-05', '07:00', '09:00', N'P101'),
+    (@LopCSDL, N'Hoc', '2026-09-12', '07:00', '09:00', N'P101'),
+    (@LopCSDL, N'Thi', '2027-01-05', '07:00', '09:00', N'P201'),
+    (@LopLTW, N'Hoc', '2026-09-06', '13:00', '15:00', N'P102');
+
+
+    -- 11. BUOI DIEM DANH
+    INSERT INTO BuoiDiemDanh
+    (MaLopHocPhan, NgayDiemDanh, SoThuTuBuoi)
+    VALUES
+    (@LopCSDL, '2026-09-05', 1),
+    (@LopCSDL, '2026-09-12', 2);
+
+    DECLARE @Buoi1 INT, @Buoi2 INT;
+
+    SELECT @Buoi1 = MaBuoi FROM BuoiDiemDanh WHERE MaLopHocPhan = @LopCSDL AND SoThuTuBuoi = 1;
+    SELECT @Buoi2 = MaBuoi FROM BuoiDiemDanh WHERE MaLopHocPhan = @LopCSDL AND SoThuTuBuoi = 2;
+
+
+    -- 12. CHI TIET DIEM DANH
+    INSERT INTO ChiTietDiemDanh
+    (MaBuoi, MaSinhVien, TrangThai, GhiChu)
+    VALUES
+    (@Buoi1, @SV1, N'CoMat', NULL),
+    (@Buoi1, @SV2, N'CoMat', NULL),
+    (@Buoi1, @SV3, N'Vang', N'Nghi khong phep'),
+    (@Buoi2, @SV1, N'CoMat', NULL),
+    (@Buoi2, @SV2, N'Vang', N'Nghi co phep'),
+    (@Buoi2, @SV3, N'CoMat', NULL);
+
+
+    -- 13. THANH PHAN DIEM
+    INSERT INTO ThanhPhanDiem
+    (MaLopHocPhan, TenThanhPhan, TrongSo)
+    VALUES
+    (@LopCSDL, N'Diem qua trinh', 40),
+    (@LopCSDL, N'Diem cuoi ky', 60),
+    (@LopLTW, N'Diem qua trinh', 40),
+    (@LopLTW, N'Diem cuoi ky', 60);
+
+    DECLARE @TP1 INT, @TP2 INT, @TP3 INT, @TP4 INT;
+
+    SELECT @TP1 = MaThanhPhan FROM ThanhPhanDiem WHERE MaLopHocPhan = @LopCSDL AND TenThanhPhan = N'Diem qua trinh';
+    SELECT @TP2 = MaThanhPhan FROM ThanhPhanDiem WHERE MaLopHocPhan = @LopCSDL AND TenThanhPhan = N'Diem cuoi ky';
+    SELECT @TP3 = MaThanhPhan FROM ThanhPhanDiem WHERE MaLopHocPhan = @LopLTW AND TenThanhPhan = N'Diem qua trinh';
+    SELECT @TP4 = MaThanhPhan FROM ThanhPhanDiem WHERE MaLopHocPhan = @LopLTW AND TenThanhPhan = N'Diem cuoi ky';
+
+
+    -- 14. DIEM
+    INSERT INTO Diem (MaDangKy, MaThanhPhan, DiemSo)
+    VALUES
+    (@DK1, @TP1, 8.00),
+    (@DK1, @TP2, 7.50),
+    (@DK2, @TP1, 7.00),
+    (@DK2, @TP2, 8.00),
+    (@DK3, @TP1, 6.50),
+    (@DK3, @TP2, 7.00),
+    (@DK4, @TP3, 8.50),
+    (@DK4, @TP4, 9.00),
+    (@DK5, @TP3, 7.50),
+    (@DK5, @TP4, 8.00);
+
+
+    -- 15. PHUC KHAO
+    INSERT INTO PhucKhao
+    (MaDiem, MaSinhVien, LyDo, PhanHoi, TrangThai, NguoiXuLy)
+    VALUES
+    ((SELECT TOP 1 MaDiem FROM Diem WHERE MaDangKy = @DK1 AND MaThanhPhan = @TP2),
+     @SV1, N'Sinh vien de nghi kiem tra lai diem cuoi ky.',
+     N'Da tiep nhan yeu cau.', N'ChoXuLy', @GV1);
+
+
+    -- 16. THONG BAO
+    INSERT INTO ThongBao (MaNguoiDung, TieuDe, NoiDung, DaDoc)
+    VALUES
+    (@SV1, N'Thong bao dang ky hoc phan', N'Ban da dang ky lop CSDL01 thanh cong.', 0),
+    (@SV2, N'Thong bao dang ky hoc phan', N'Ban da dang ky lop CSDL01 thanh cong.', 0),
+    (@SV3, N'Thong bao diem danh', N'Ban co mot buoi vang mat.', 0),
+    (@GV1, N'Lich giang day', N'Ban co lich giang day lop CSDL01.', 0),
+    (@AdminID, N'He thong', N'Du lieu mau da duoc khoi tao.', 1);
+
+
+    -- 17. LICH SU THAO TAC
+    INSERT INTO LichSuThaoTac
+    (MaNguoiDung, HanhDong, TenBang, MaBanGhi, DuLieuCu, DuLieuMoi)
+    VALUES
+    (@AdminID, N'Them', N'NguoiDung', @SV1, NULL, N'Tao tai khoan sinh vien Dung'),
+    (@GV1, N'Them', N'ChiTietDiemDanh', NULL, NULL, N'Diem danh buoi hoc thu nhat'),
+    (@GV1, N'Them', N'Diem', NULL, NULL, N'Nhap diem lop CSDL01');
+
+    COMMIT TRANSACTION;
+
+    PRINT N'Them du lieu cho 17 bang thanh cong!';
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+
+    THROW;
+END CATCH;
+GO
+
+SELECT N'VaiTro' AS TenBang, COUNT(*) AS SoLuong FROM VaiTro
+UNION ALL SELECT N'NguoiDung', COUNT(*) FROM NguoiDung
+UNION ALL SELECT N'MonHoc', COUNT(*) FROM MonHoc
+UNION ALL SELECT N'NamHoc', COUNT(*) FROM NamHoc
+UNION ALL SELECT N'HocKy', COUNT(*) FROM HocKy
+UNION ALL SELECT N'KhoaHoc', COUNT(*) FROM KhoaHoc
+UNION ALL SELECT N'PhanCongCoVan', COUNT(*) FROM PhanCongCoVan
+UNION ALL SELECT N'LopHocPhan', COUNT(*) FROM LopHocPhan
+UNION ALL SELECT N'DangKyHocPhan', COUNT(*) FROM DangKyHocPhan
+UNION ALL SELECT N'LichHocThi', COUNT(*) FROM LichHocThi
+UNION ALL SELECT N'BuoiDiemDanh', COUNT(*) FROM BuoiDiemDanh
+UNION ALL SELECT N'ChiTietDiemDanh', COUNT(*) FROM ChiTietDiemDanh
+UNION ALL SELECT N'ThanhPhanDiem', COUNT(*) FROM ThanhPhanDiem
+UNION ALL SELECT N'Diem', COUNT(*) FROM Diem
+UNION ALL SELECT N'PhucKhao', COUNT(*) FROM PhucKhao
+UNION ALL SELECT N'ThongBao', COUNT(*) FROM ThongBao
+UNION ALL SELECT N'LichSuThaoTac', COUNT(*) FROM LichSuThaoTac;
