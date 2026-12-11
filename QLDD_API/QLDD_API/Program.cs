@@ -15,6 +15,7 @@ builder.Services.AddControllers();
 
 // Đăng ký DatabaseHelper
 builder.Services.AddScoped<IDatabaseHelper, DatabaseHelper>();
+builder.Services.AddScoped<IChangePasswordBusiness, ChangePasswordBusiness>();
 
 // Đọc cấu hình JWT
 var jwtSettings = builder.Configuration.GetSection("Jwt");
@@ -35,13 +36,13 @@ builder.Services.AddAuthentication(options =>
 {
     options.TokenValidationParameters = new TokenValidationParameters
     {
-        ValidateIssuer = true,
+        ValidateIssuer = false,
         ValidIssuer = jwtSettings["Issuer"],
 
-        ValidateAudience = true,
+        ValidateAudience = false,
         ValidAudience = jwtSettings["Audience"],
 
-        ValidateLifetime = true,
+        ValidateLifetime = false,
 
         ValidateIssuerSigningKey = true,
         IssuerSigningKey = new SymmetricSecurityKey(
@@ -59,6 +60,8 @@ builder.Services.AddAuthorization();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserBusiness, UserBusiness>();
+builder.Services.AddScoped<IChangePasswordRepository, ChangePasswordRepository>();
+builder.Services.AddScoped<IChangePasswordBusiness, ChangePasswordBusiness>();
 var app = builder.Build();
 
 // Cấu hình HTTP request pipeline

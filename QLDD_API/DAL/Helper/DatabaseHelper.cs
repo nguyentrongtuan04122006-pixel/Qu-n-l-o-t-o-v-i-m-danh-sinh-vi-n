@@ -22,6 +22,9 @@ namespace DAL.Helper
         {
             return new SqlConnection(_connectionString);
         }
+
+        // Thực thi câu lệnh SQL hoặc Stored Procedure (INSERT, UPDATE, DELETE)
+        // Trả về số dòng dữ liệu bị ảnh hưởng
         public int Execute(string commandText, object parameters = null, CommandType commandType = CommandType.Text)
         {
             using (var connection = CreateConnection())
@@ -29,6 +32,7 @@ namespace DAL.Helper
                 return connection.Execute(commandText, parameters, commandType: commandType);
             }
         }
+        // Thực thi câu lệnh SQL và trả về một giá trị duy nhất
         public T ExecuteScalar<T>(string commandText, object parameters = null, CommandType commandType = CommandType.Text)
         {
             using (var connection = CreateConnection())
@@ -36,6 +40,7 @@ namespace DAL.Helper
                 return connection.ExecuteScalar<T>(commandText, parameters, commandType: commandType);
             }
         }
+        // Thực thi câu lệnh SQL và trả về danh sách nhiều bản ghi
         public IEnumerable<T> Query<T>(string commandText, object parameters = null, CommandType commandType = CommandType.Text)
         {
             using (var connection = CreateConnection())
@@ -43,6 +48,8 @@ namespace DAL.Helper
                 return connection.Query<T>(commandText, parameters, commandType: commandType);
             }
         }
+        // Thực thi câu lệnh SQL và trả về một bản ghi đầu tiên
+        // Nếu không tìm thấy dữ liệu thì trả về giá trị mặc định (thường là null)
         public T QueryFirstOrDefault<T>(string commandText, object parameters = null, CommandType commandType = CommandType.Text)
         {
             using (var connection = CreateConnection())

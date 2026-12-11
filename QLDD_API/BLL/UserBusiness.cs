@@ -16,7 +16,7 @@ namespace BLL
         private string Secret;
         public UserBusiness(IUserRepository res, IConfiguration configuration)
         {
-            Secret = configuration["AppSetting:Secret"];
+            Secret = configuration["Jwt:Key"];
             _res = res;
         }
         public UserModel Authenticate(string username, string password)
@@ -24,8 +24,8 @@ namespace BLL
             var user = _res.GetUserByEmail(username);
             if (user == null)
                 return null;
-
-            // authentication successful so generate jwt token
+            if (user.MatKhau != password)
+                return null;
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(Secret);
             var tokenDescriptor = new SecurityTokenDescriptor

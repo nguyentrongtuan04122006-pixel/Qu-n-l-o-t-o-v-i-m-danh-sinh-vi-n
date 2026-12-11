@@ -218,7 +218,18 @@ CREATE TABLE LichSuThaoTac (
 );
 GO
 
+CREATE TABLE MaXacThuc (
+    MaXacThuc INT IDENTITY(1,1) PRIMARY KEY,
+    MaNguoiDung INT NOT NULL,
+    MaOTPHash VARCHAR(255) NOT NULL,
+    ThoiGianHetHan DATETIME NOT NULL,
+    DaSuDung BIT DEFAULT 0,
+    SoLanThu INT DEFAULT 0,
+    NgayTao DATETIME DEFAULT GETDATE(),
 
+    FOREIGN KEY (MaNguoiDung)
+        REFERENCES NguoiDung(MaNguoiDung)
+);
 
 
 USE QuanLyDaoTaoDiemDanh;

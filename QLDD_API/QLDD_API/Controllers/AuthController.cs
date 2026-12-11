@@ -34,7 +34,8 @@ namespace QLDD_API.Controllers
 
                 if (user == null)
                 {
-                    return Unauthorized(new
+                //401 chưa xác thực, trả về thông báo lỗi
+                return Unauthorized(new
                     {
                         message = "Tài khoản hoặc mật khẩu không đúng!"
                     });
