@@ -24,10 +24,13 @@ namespace BLL
             var user = _res.GetUserByEmail(username);
             if (user == null)
                 return null;
-            if (user.MatKhau != password)
+
+            // Kiểm tra mật khẩu nhập vào với mật khẩu BCrypt trong SQL
+            if (!BCrypt.Net.BCrypt.Verify(password, user.MatKhau))
                 return null;
+
             var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(Secret);
+            var key = Encoding.UTF8.GetBytes(Secret);
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(new Claim[]

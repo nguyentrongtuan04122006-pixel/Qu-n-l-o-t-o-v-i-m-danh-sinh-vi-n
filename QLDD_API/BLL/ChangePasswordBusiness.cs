@@ -25,13 +25,15 @@ namespace BLL
             {
                 return -1; 
             }
-            // Kiểm tra mật khẩu cũ có khớp với mật khẩu hiện tại không
-            if (currentPassword != oldPassword)
+            if (string.IsNullOrEmpty(currentPassword) || !BCrypt.Net.BCrypt.Verify(oldPassword, currentPassword))
             {
                 return -2;
             }
 
-            return _res.GetChangePassword(maNguoiDung, newPassword);
+            // Mã hóa mật khẩu mới trước khi lưu
+            string newPasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+
+            return _res.GetChangePassword(maNguoiDung, newPasswordHash);
         }
     }
 }

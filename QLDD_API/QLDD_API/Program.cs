@@ -6,6 +6,8 @@ using DAL.Helper;
 using DAL.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using QLDD_API;
+using System.Security.Claims;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,7 +17,6 @@ builder.Services.AddControllers();
 
 // Đăng ký DatabaseHelper
 builder.Services.AddScoped<IDatabaseHelper, DatabaseHelper>();
-builder.Services.AddScoped<IChangePasswordBusiness, ChangePasswordBusiness>();
 
 // Đọc cấu hình JWT
 var jwtSettings = builder.Configuration.GetSection("Jwt");
@@ -42,14 +43,15 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = false,
         ValidAudience = jwtSettings["Audience"],
 
-        ValidateLifetime = false,
+        ValidateLifetime = true,
 
         ValidateIssuerSigningKey = true,
         IssuerSigningKey = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(secretKey)
         ),
-
+        RoleClaimType = ClaimTypes.Role,
         ClockSkew = TimeSpan.Zero
+
     };
 });
 
@@ -57,7 +59,7 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 
 // Cấu hình OpenAPI
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi();  
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserBusiness, UserBusiness>();
 builder.Services.AddScoped<IChangePasswordRepository, ChangePasswordRepository>();
@@ -69,7 +71,6 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
-
 app.UseHttpsRedirection();
 
 // Xác thực người dùng bằng JWT
