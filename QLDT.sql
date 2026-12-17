@@ -1,6 +1,47 @@
 USE master;
 GO
+ALTER TABLE NguoiDung
+ADD MaKhoa INT NULL;
 
+ALTER TABLE NguoiDung
+ADD CONSTRAINT FK_NguoiDung_Khoa
+FOREIGN KEY (MaKhoa)
+REFERENCES Khoa(MaKhoa);
+CREATE TABLE Khoa
+(
+    MaKhoa INT IDENTITY(1,1) PRIMARY KEY,
+    TenKhoa NVARCHAR(100) NOT NULL UNIQUE
+);
+ALTER TABLE NguoiDung
+ADD MaLop INT NULL;
+ALTER TABLE NguoiDung
+ADD CONSTRAINT FK_NguoiDung_Lop
+FOREIGN KEY (MaLop)
+REFERENCES Lop(MaLop);
+CREATE TABLE Lop
+(
+    MaLop INT IDENTITY(1,1) PRIMARY KEY,
+    TenLop NVARCHAR(100) NOT NULL UNIQUE,
+    MaKhoaHoc INT NOT NULL,
+
+    CONSTRAINT FK_Lop_KhoaHoc
+    FOREIGN KEY (MaKhoaHoc)
+    REFERENCES KhoaHoc(MaKhoaHoc)
+);
+-- 1. Bổ sung MaKhoa vào bảng Lop
+ALTER TABLE Lop
+ADD MaKhoa INT NULL;
+
+-- 2. Tạo khóa ngoại Lop -> Khoa
+ALTER TABLE Lop
+ADD CONSTRAINT FK_Lop_Khoa
+FOREIGN KEY (MaKhoa)
+REFERENCES Khoa(MaKhoa);
+
+INSERT INTO Lop (TenLop, MaKhoaHoc)
+VALUES
+(N'Công nghệ thông tin K18A', 1),
+(N'Công nghệ thông tin K18B', 1);
 IF DB_ID(N'QuanLyDaoTaoDiemDanh') IS NOT NULL
 BEGIN
     ALTER DATABASE QuanLyDaoTaoDiemDanh SET SINGLE_USER WITH ROLLBACK IMMEDIATE;

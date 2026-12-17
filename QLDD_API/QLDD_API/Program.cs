@@ -64,6 +64,20 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserBusiness, UserBusiness>();
 builder.Services.AddScoped<IChangePasswordRepository, ChangePasswordRepository>();
 builder.Services.AddScoped<IChangePasswordBusiness, ChangePasswordBusiness>();
+builder.Services.AddScoped<IMonHocRepository, MonHocRepository>();
+builder.Services.AddScoped<IMonHocBusiness, MonHocBusiness>();
+builder.Services.AddScoped<ILopHocPhanRepository, LopHocPhanRepository>();
+builder.Services.AddScoped<ILopHocPhanBusiness, LopHocPhanBusiness>();
+builder.Services.AddScoped<IKhoaRepository, KhoaRepository>();
+builder.Services.AddScoped<IKhoaBusiness, KhoaBusiness>();
+builder.Services.AddScoped<ILopHocRepository, LopHocRepository>();
+builder.Services.AddScoped<ILopHocBusiness, LopHocBusiness>();
+builder.Services.AddScoped<INamHocRepository, NamHocRepository>();
+builder.Services.AddScoped<INamHocBusiness, NamHocBusiness>();
+builder.Services.AddScoped<IHocKyRepository, HocKyRepository>();
+builder.Services.AddScoped<IHocKyBusiness, HocKyBusiness>();
+builder.Services.AddScoped<IKhoaHocRepository, KhoaHocRepository>();
+builder.Services.AddScoped<IKhoaHocBusiness, KhoaHocBusiness>();
 var app = builder.Build();
 
 // Cấu hình HTTP request pipeline
